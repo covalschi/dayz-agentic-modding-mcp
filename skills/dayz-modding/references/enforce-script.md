@@ -394,6 +394,10 @@ s2.Length(); s2.Contains("Lab"); s2.Substring(0, 3); s2.IndexOf("a"); s2.LastInd
 // NO string.Compare(): it does not exist (a call fails to compile, measured 2026-09-19); order strings
 // by hand -- ToAscii() per character (enstring.c:86) with Length()/Substring().
 s2.Split(" ", tokens); string.Join(", ", arr); num.ToStringLen(5);  // zero-pad
+// Split DROPS EMPTY PARTS: "a;;b;".Split(";", parts) gives 2 parts, [a] [b] (measured
+// 2026-11-26, diag 1.30) -- a record saved as fields joined by a separator loses its empty
+// fields and every field after them shifts. Never write an empty field: write "-" and read
+// it back as "".
 int v3 = s2.ToInt(); float f3 = s2.ToFloat(); "1.0 2.0 3.0".ToVector();
 
 Math.RandomFloat01();            // 0..1 — chance rolls
