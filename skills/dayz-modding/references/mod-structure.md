@@ -102,6 +102,12 @@ class CfgMods
   that VM. Order within a dir is alphabetical — if file A needs class from file B of the
   same tier, that's fine (two-pass compile), but cross-TIER visibility is strictly upward:
   4_World sees 3_Game, never vice versa.
+- A `modded class` reopened in several files of one folder is a chain in that alphabetical
+  order: each file's reopening extends the one before it, so code in an earlier file cannot
+  call a method declared only in a later file's reopening -- the compile stopped on
+  `Undefined function 'MyMenu#382#12.LaterMethod'` (measured 2026-11-26, diag 1.30). Declare
+  the method in the earliest file that calls it (an empty body) and `override` it in the
+  later one; a field the earlier file touches is declared there as well.
 - `value = ""` = no custom entry function (normal case).
 - Missing `class imageSets` registration = images referenced from that set render silently
   BLANK (no error, no log) — register every `.imageset` file here.

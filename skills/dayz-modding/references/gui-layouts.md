@@ -1757,6 +1757,10 @@ in a scrolled frame, links on a CanvasWidget the size of the content), retail cl
 - **A FrameWidget clips its children to its own box** unless the layout says `clipchildren 0` (a
   label at y = -15 in a 1-unit-high frame showed a one-pixel slice: tier numerals looked like
   dots). `ClearFlags(WidgetFlags.CLIPCHILDREN)` lifts it at runtime.
+- **So does a ButtonWidget.** A ring shape laid 3 units round a 54.5 x 50 button, as the
+  button's own child under its picture, showed only as slivers at the picture's round corners;
+  `clipchildren 0` in the button's block drew it whole (measured 2026-11-26, diag 1.30). A
+  selection ring that lies outside its button needs that key, or lies beside the button.
 - **A FrameWidget without `ignorepointer 1` TAKES the mouse.** Node cards whose name and price sat
   in frames over the card's `NodeHit` button answered hover and click only on the rim (a user
   report); with the containers made pointer-transparent the real cursor at the card's centre is
