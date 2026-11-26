@@ -836,6 +836,16 @@ look each value up into a local first (`int h = Handle(...); int ph = ParentHand
 Describe(e, h, ph, r);`). The same shape was fine in a loop that computed the parent's number
 into a local one statement earlier, which is how the fault hid for a week.
 
+`int.ToString()` is such a function too (measured 2026-11-26, a 1.30 diag server, a stand mod's
+dice game, read back through its own view): `W3(key, count.ToString(), face.ToString(),
+MyMod_Words.SeatArg(seat))`, where `SeatArg` returns `"s:" + seat.ToString()`, reached `W3`
+with the SEAT's number in the first slot -- a bid of three fours by seat 6 came out as "6 4
+s:6", a showdown's count as the loser's seat, on two seeds. The second slot
+(`face.ToString()`) came through right. With every word made into a local first
+(`string c = count.ToString(); ... W3(key, c, f, by)`) the same bid read "3 4 s:6". A single
+`ToString()` ahead of such a callee (`Tr2(key, load.ToString(), Tr(prefix + step.ToString()))`)
+came through right on a client.
+
 ## A `static const int` set by a function call read 0 in a Mission-module class (measured 2026-11-12)
 
 Five colour classes of a stand mod's admin glue, all compiled in `5_Mission` (inside `#ifdef`
