@@ -879,6 +879,26 @@ altogether when that parent was deleted.
 ("`FindFirstFreeLocationForNewEntity` proposes a cell that is not one" above). It said no
 for a taken cell and for a holder whose script gate refuses the class.
 
+**Two items changing places** (measured 2026-11-26, diag 1.30 server, a stand mod's dice:
+one in a slot of a can laid out in the world, one carried by a player). With a free cargo
+cell on the player two synchronous moves do it: the outgoing item into the cell, the
+incoming one into the slot. With none, nothing tried did:
+
+- `GameInventory.ServerLocationSwap(src1, src2, dst1, dst2, ctx)` with the context
+  `InventoryInputUserData.SerializeSwap` fills (what `SendServerSwap` does; no vanilla script
+  calls it) answered false and moved nothing.
+- `GameInventory.LocationSwap(src1, src2, dst1, dst2)` answered true and both items stood
+  swapped on the server; no client was told (as `LocationSyncMoveEntity` alone, above).
+- Over the ground (the outgoing item to `SetGroundPosByOwner`, the incoming one into the
+  slot, the outgoing one into the place the incoming one left): the last step failed when
+  that place was an attachment slot of a container the player carries in cargo --
+  `LocationCanAddEntity` said no for the item on the ground, in the same call and in four
+  more tries over a second -- and the item stayed at his feet.
+- That is where such an item comes from: `CreateInInventory` on a player whose cargo is
+  full put a new die into a free slot of a can he carried, and
+  `FindFreeLocationFor(item, FindInventoryLocationType.ANY_CARGO, loc)` does not look
+  there.
+
 ### A location names its item: the item that moves needs a location of its own (measured 2026-11-26, diag 1.30)
 
 An `InventoryLocation` holds the item as well as the place (`GetItem()`; the `e` of

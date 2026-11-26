@@ -846,6 +846,17 @@ s:6", a showdown's count as the loser's seat, on two seeds. The second slot
 `ToString()` ahead of such a callee (`Tr2(key, load.ToString(), Tr(prefix + step.ToString()))`)
 came through right on a client.
 
+An ARRAY ELEMENT read in an argument list is lost the same way (measured 2026-11-26, the same
+server, read back through the game's own view and its bench): `Plate(m_Seats[i], W1(key,
+MyMod_DiceText.Line(m_Hand[i])), line)`, where `Line` walks the `array<int>` it is handed,
+reached `Plate` with the LAST DIE of the hand for the seat -- seat 0 holding 5 4 3 2 5 arrived
+as 5 (a plate named "seat 6"), seat 6 holding 1 6 1 5 1 as 1. A sibling class with
+`Plate(m_Seats[i], "", W1(key, m_Count[i].ToString()))` came through right, and so did an
+`array<int>` element ahead of a callee that reads only an `array<string>`. With `int seatNo =
+m_Seats[i];` and the words made before the call the three seats read 0, 2, 6. So the rule
+covers element reads: an `a[i]` in an argument list is safe only when no later argument,
+however deep, reads an element of an array of the same type.
+
 ## A `static const int` set by a function call read 0 in a Mission-module class (measured 2026-11-12)
 
 Five colour classes of a stand mod's admin glue, all compiled in `5_Mission` (inside `#ifdef`

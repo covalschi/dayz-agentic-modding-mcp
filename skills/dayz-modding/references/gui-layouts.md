@@ -1965,7 +1965,8 @@ retail client at 3840x1600 (UA) and 1920x1080 (EN).
 - **Two widgets that meet edge to edge leave a hairline at 1.48 px a unit** (same day, another window:
   the fog's fade and the opaque fog under it). Each rectangle rounds to whole pixels on its own,
   and one row of what lies beneath showed between them at 3840x1600 (about 10 % at 1080). Lay the
-  later widget one unit over the earlier one where both are opaque there.
+  later widget one unit over the earlier one where both are opaque there. §39 has the rule
+  behind it: a panel and a picture are put on the pixels in two different ways.
 
 ## 33. Moving the player's gear tiles from script (measured 2026-11-03)
 
@@ -2430,3 +2431,59 @@ window that lays its cards with `Widget.SetRotation(0, 0, deg)`.
   12-degree turn about the card's middle puts it; on a card turned a few degrees the two
   differed by about 3 pixels. A check that matches widget positions against the pixels of
   a screenshot has to turn the rectangle itself.
+
+## 39. A mockup's window at 1.48 px a unit: pixels, alpha, atlases (measured 2026-11-26)
+
+Measured on the diag 1.30 client at 1920x1080 and 3840x1600 (1.48 px a unit), in a stand
+mod's dice windows made from HTML mockups: rounded boxes built of four quarter-disc pictures
+and three bands (`PanelWidget`), cards dimmed with `SetAlpha`, dice turned in frames (§38).
+
+- **A panel fills whole pixels from the floor of its place; a picture is drawn at the place
+  itself.** A card whose screen place worked out at 1392.59, 355.56 (the window's place plus
+  its units) had its bands from pixel column 1392 and row 355 and its corner pictures from
+  1393 and 356; a picture's far edge did not go a pixel further (nothing doubled on the row
+  below it, nothing in the column beyond). So past half a pixel a picture's first row and
+  first column of pixels are empty and it stands one pixel off a panel given the same
+  coordinate: what lay under the box showed along the top of its lower corners and along the
+  left of its right-hand ones. At exactly half a pixel a picture's first column was half its
+  texture's opposite edge (a line down the flat side of a quarter disc, with no `"clamp
+  mode"` line; §32).
+- **What follows for a shape built of pictures and panels.** Opaque: the bands lie over the
+  corners -- a whole unit in a layout (a pixel or more from 1080 lines up); when a script
+  lays the parts, in whole pixels of the shape and one pixel over, so that every part
+  carries the shape's own fraction. A quarter of a unit over had hidden the gap at some
+  places and not at others. Drawn through (the box's alpha below 1): an overlap shows twice
+  as dense, a dark line along the card's top and bottom, so no overlap, the parts in whole
+  pixels, and the shape moved to a quarter of a pixel on the screen, where both ways agree
+  with room for rounding. Its screen place was worked out as the parent's `GetScreenPos`
+  plus the place just given to it with `SetPos` (the parent of the card had not moved; the
+  moved widget's own `GetScreenPos` was not trusted in the same call). Seen clean at both
+  sizes. What remains on opaque boxes at a fraction past a half is a step of one pixel
+  where a corner meets a band: the overlap hides the gap, not the step.
+- **Children follow a parent's `SetAlpha` only with `inheritalpha 1`**, each of them, down
+  through frames. And at an inherited alpha words came out darker than pictures: a name
+  read 127 where a die with its own colour alpha of the same 0.55 read 181 (linear-light
+  blending predicts 174 for both, the mockup's sRGB blend has 159). A card dimmed to the
+  mockup's `opacity: .55` took 0.59 on its box, 0.66 on its words and 109 of 255 on its
+  dice; `.5` took 0.53 / 0.62 / 96; a light picture at `.35` over a dark panel 0.15.
+- **A see-through layer by the mockup's numbers is too strong or too weak**, because the UI
+  blends in linear light (§32): a black dim of CSS alpha a leaves 1 - a of what is under it
+  in sRGB, and the alpha that leaves as much here is 1 - (1 - a)^2.2 (0.87 for 0.6, 0.83
+  for 0.55); a light colour at alpha 0.45 over a dark track read (167, 139, 86) where the
+  mockup has (136, 112, 70) -- give such a layer the blended colour, opaque.
+- **A tight bitmap atlas drawn above its size shows the glyph row under each letter.**
+  `gui/fonts/MetronBook-Bold22` at an `"exact text size"` of 20 (29.6 px at 3840x1600)
+  drew specks under a whole name; `MetronBook-Bold28` at the same 29.6 px still drew dashes
+  under h, d, n and l; at 19 (28.1 px) and at 16 (23.7 px) none. The vanilla bold atlases
+  are 12, 14, 16, 22, 28, 48 and 58: keep a bold line at or under the atlas's own pixels at
+  the largest window it is drawn in.
+- **A `TextWidget` cuts its text at its own width.** A label in a 60-unit box lost half
+  its last letter when a translation was longer; a name in a 280-unit box ran over the
+  label after it. Give a box the width of its longest translation, and cut what a player
+  wrote (a name) by measuring: `SetText`, `Update`, `GetTextSize`, then shorten with
+  `SubstringUtf8` and an ellipsis until it fits.
+- **Buttons made by script inside a `ScrollWidget` take real clicks under a name given
+  later.** One small layout a button, `CreateWidgets(layout, inside)`, `Widget.SetName`
+  (enwidgets.c:122) to a name with its number: the menu's `OnClick` got that name from a
+  real mouse, and the real wheel scrolled the `ScrollWidget` over them (its inner frame
+  sized to the rows, §31).
