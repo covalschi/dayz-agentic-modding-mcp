@@ -783,6 +783,16 @@ Consequence: never materialise "the rest of the string"
 past ~9 KiB the remainder silently loses its tail on the first iteration.
 Walk an OFFSET and take pieces small enough to be under the cap instead.
 
+**`string.Split` caps each PART the same way** (measured 2026-11-26, diag 1.30,
+a stand probe): two 9000-byte parts joined by `;` came back as two parts of
+8191 bytes each; three of 8191 came back whole; 3000 parts of 10 bytes out of a
+33 KB string came back whole. So a long INPUT is fine and a long PART is cut,
+silently. The trap is a saved record like `"v1;<options>;<a long move list>"`:
+the move list is one part, and past ~8 KB of moves `Split(";")` hands back a
+list whose last entry is cut in half. Find the field's bounds with
+`IndexOfFrom(start, sep)` (enstring.c:271) and split it in place, a
+`Substring` per short piece.
+
 ## A script method named `Step` is never executed (measured 2026-09-02, build 1.29 retail client)
 
 `class MyMod_PageRadio : MyMod_Page { private void Step(int dir) { ... } }` and a call
