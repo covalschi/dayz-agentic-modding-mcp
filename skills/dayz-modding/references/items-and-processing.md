@@ -879,6 +879,32 @@ altogether when that parent was deleted.
 ("`FindFirstFreeLocationForNewEntity` proposes a cell that is not one" above). It said no
 for a taken cell and for a holder whose script gate refuses the class.
 
+### A location names its item: the item that moves needs a location of its own (measured 2026-11-26, diag 1.30)
+
+An `InventoryLocation` holds the item as well as the place (`GetItem()`; the `e` of
+`SetAttachment(parent, e, slot)`). A stand mod swapped two dice on the server: it read the
+leaving die's place with `GetCurrentInventoryLocation(was)` (an attachment slot of a
+container placed in the world), moved that die into the player's cargo with the synchronous
+move above, then moved the arriving die from the player's cargo into the slot, handing `was`
+itself as the destination. Afterwards the server listed the leaving die in the slot AND in
+the player's cargo, and the arriving die nowhere. With a fresh
+destination for the arriving die, `into.SetAttachment(was.GetParent(), comingIn,
+was.GetSlot())`, the same swap left the arriving die in the slot (read back with the
+container's `FindAttachment(slot)`) and the leaving one in the player's cargo, and the game
+went on throwing the arriving die (once, for an attachment slot; a cargo cell was not tried).
+
+**Do:** never hand the location one item came from as the destination of another: copy its
+parent and slot (or cell) into a new location that names the item that moves.
+
+### Read a holder's attachments by slot, not by index (measured 2026-11-26)
+
+`GetInventory().GetAttachmentFromIndex(i)` is not a stable order. A stand mod's can held five
+dice in slots `MyMod_Die1`..`MyMod_Die5` and took "the first die" as index 0; after one
+restart index 0 was another die, while each die still stood in its own slot. Code that means
+a particular slot reads it by name: `FindAttachment(InventorySlots.GetSlotIdFromString(name))`,
+with the names from the class's `attachments[]`
+(`GetGame().ConfigGetTextArray("CfgVehicles " + type + " attachments", names)`).
+
 ### Asking "may this go there" for a class that does not exist yet
 
 Every engine question needs an entity. One made with
