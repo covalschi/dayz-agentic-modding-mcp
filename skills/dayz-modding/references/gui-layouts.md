@@ -2487,3 +2487,33 @@ and three bands (`PanelWidget`), cards dimmed with `SetAlpha`, dice turned in fr
   (enwidgets.c:122) to a name with its number: the menu's `OnClick` got that name from a
   real mouse, and the real wheel scrolled the `ScrollWidget` over them (its inner frame
   sized to the rows, §31).
+
+## 40. A glow at several sizes; a scrolled row out of sight (measured 2026-11-27)
+
+A stand mod's dice window at 1920 x 1080 and at 3840 x 1600 (1.48 px a unit), against its
+mockup.
+
+- **A soft glow copied from a mockup is too heavy, and grows with what it rings.** A gold ring
+  of light round a can (the mockup's `box-shadow`: a ring 2 px wide blurred 7 px, at alpha
+  0.85) was baked into a see-through picture and drawn behind the can at three sizes (x0.85,
+  x1.25, x1.5). Two things were off. The picture's alpha as the mockup has it read brighter and
+  wider (linear light, §32): the alpha raised to the power 1.5, a pixel
+  (`255 * (a / 255) ^ 1.5`), matched it, and a pulse faded by script took the same power on its
+  alpha (`Math.Pow(0.9 * (1 - t), 1.5)`). And the mockup keeps the ring's px whatever the size
+  of the can, while one stretched picture grows the ring with the can: a picture a drawn size,
+  its ring's width and blur divided by that size, the script loading the one for the size it
+  draws (`ImageWidget.LoadImageFile(0, path)`, then `SetImage(0)`).
+- **A row of a `ScrollWidget` far below its edge drew a line of itself outside it.** A list of
+  rows 58 units high, 64 apart, in a `ScrollWidget` 250 high (`clipchildren 1`,
+  `"Scrollbar V" 1`), each row a `ButtonWidget` holding a rounded box made of plain panels and
+  corner pictures, fourteen rows in all. With the list at its top the ninth row -- 512 units
+  down, two heights of the scroll below its edge -- showed the top pixel row of its box's two
+  middle panels on the window under the list: one line a pixel high, the row's width, the
+  edge's colour at its ends and the fill's between. The rows before and after it showed
+  nothing, the corner pictures of the same row showed nothing, and one notch of the wheel took
+  the line away. Seen at 1 px a unit and at 1.48. Hiding the rows out of sight cures it: a
+  row's top and bottom in the content against `GetVScrollPos01() * (content - viewport)`,
+  `Show(true)` on what crosses the viewport and `Show(false)` on the rest, at each paint and
+  each frame while the list is up -- a hidden child does not change the content's size, so the
+  scroll's range stays. A list of pictures alone (52 cards, scrolled through) showed no such
+  line.
