@@ -1741,6 +1741,10 @@ in a scrolled frame, links on a CanvasWidget the size of the content), retail cl
   contradiction between §24's last bullet (pixels, right) and the 2026-09-20 note (layout units,
   wrong). Multiply layout units by `H / 1080` yourself; measure it once per menu with such a
   probe and log it.
+- **A scroll just sized takes a position in the same call.** `SetSize` on the scroll and its
+  content, `Update()` on both, then `VScrollToPos(px)`: a list of four rows with three in
+  sight opened scrolled to its fourth, at the first frame (measured 2026-11-27). Clamp the
+  position to content minus sight first.
 - **Scroll positions are pixels.** `VScrollToPos01(1)` then `GetVScrollPos()` = 462.222, and the
   content had moved exactly 462.222 px on screen. Use the `...Pos01` calls for "home", pixels for
   drag (a real left-button drag of 300 x 200 px moved the content by exactly 300 x 200 px).
@@ -2488,7 +2492,11 @@ and three bands (`PanelWidget`), cards dimmed with `SetAlpha`, dice turned in fr
 - **A tight bitmap atlas drawn above its size shows the glyph row under each letter.**
   `gui/fonts/MetronBook-Bold22` at an `"exact text size"` of 20 (29.6 px at 3840x1600)
   drew specks under a whole name; `MetronBook-Bold28` at the same 29.6 px still drew dashes
-  under h, d, n and l; at 19 (28.1 px) and at 16 (23.7 px) none. The vanilla bold atlases
+  under h, d, n and l; at 19 (28.1 px) the dashes are gone. At 16 (23.7 px, the 28 atlas
+  drawn smaller than it is) a second look found faint one-pixel specks under Latin h, c, t,
+  d and w all the same -- seen at 1:1 by a careful eye, plain at four times (measured
+  2026-11-27, English captions); the same captions in Cyrillic at 16 px of a 1920x1080
+  window showed none. The vanilla bold atlases
   are 12, 14, 16, 22, 28, 48 and 58: keep a bold line at or under the atlas's own pixels at
   the largest window it is drawn in.
 - **A `TextWidget` cuts its text at its own width.** A label in a 60-unit box lost half

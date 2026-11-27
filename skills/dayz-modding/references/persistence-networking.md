@@ -1541,7 +1541,12 @@ while it was unannounced do not travel with the creation (measured 2026-09-26,
   (the energy source of an `EntityAI`, the parent of `PowerGeneratorStatic`) and resolves them with
   `g_Game.GetEntityByPersitentID(b1,b2,b3,b4)` (sic), which the entityai.c comment says is
   callable only inside `OnStoreLoad`/`AfterStoreLoad`. So a persistent id is a usable stable key
-  for a store from the moment of placement, not only after the first save.
+  for a store from the moment of placement, not only after the first save. An item a character
+  carries keeps it too, across the player's reconnect and a restart (measured 2026-11-27, diag
+  1.30: two containers in a character's hands and cargo answered the same four ints after a
+  graceful stop and the player's return, while `GetNetworkID` -- which a client can name an
+  entity by -- went 303 -> 304 and 208 -> 209). A choice a player makes of an item he carries is
+  therefore kept by the persistent id and asked for by the network id.
 - **A `FileSerializer` file is a flat stream of raw little-endian values with no header of its
   own**: `Write(int)` = 4 bytes, `Write(float)` = 4 bytes IEEE, `Write(string)` = int32 length +
   the bytes (no terminator), `Write(bool)`/`Write(vector)` as their natural widths; the file
