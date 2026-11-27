@@ -2345,6 +2345,20 @@ was measured while building it, on a diag client at 1920x1080 (a unit is a pixel
   824-px width and then drew a line `GetTextSize` measured at 830: the widget cut the
   overhang, the last letters of the line's last word gone -- in English only, where the words
   broke elsewhere (measured 2026-11-13). Keep about 2 % of a paragraph's room in reserve.
+- **A text a script fills wraps only when its sample wraps** (measured 2026-11-27, a
+  settings page of a stand mod's admin glue). The converter writes a wrapping
+  `RichTextWidgetClass` for a text whose sample is more than one line in the browser, and a
+  one-line `TextWidgetClass` as wide as its row otherwise -- for a `data-dz-text` too. The
+  same computed line converted both ways: a sample of two lines gave a RichText 36 units
+  high, a sample of one line a TextWidget 393 x 14, which cuts what does not fit (above). A
+  `min-height` on the element kept the room in the page and changed nothing in the widget.
+  So the sample of a line a script writes is its longest value, in the longer language; or
+  the line is worded to fit one row at its largest numbers.
+- **A wrapped row breaks at any space, between a number and its sign too.** A RichText
+  paragraph ending "..., heavily 12 %." broke after "12" and left "%." alone on the second
+  row (a 1.48 window, English; the Ukrainian words of the same widget broke at a word).
+  Naming the unit once ahead of the numbers ("..., %: a little 4, well 8, heavily 12.")
+  takes the sign out of the place a row can break. A non-breaking space was not tried.
 - **VPP stretches a toolbar button's image over its box.** `VPPButton`
   (`VPPAdminTools/GUI/Layouts/AdminToolBar/VPPButton.layout`) loads the image a mod hands
   `InsertButton(permission, name, image, description)` with `LoadImageFile(0, image)` into
