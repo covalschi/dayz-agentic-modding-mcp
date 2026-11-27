@@ -899,6 +899,21 @@ incoming one into the slot. With none, nothing tried did:
   `FindFreeLocationFor(item, FindInventoryLocationType.ANY_CARGO, loc)` does not look
   there.
 
+**The slot's holder lying in cargo** (measured 2026-11-27, the same dice, the can now in a
+backpack the player carries). The outgoing die left its slot by the synchronous move (the
+release gate is not asked, above), and then `LocationCanAddEntity` said no for that slot --
+for the incoming die and for the outgoing one alike, in the same call:
+`ItemBase.CanReceiveAttachment` (itembase.c:4178 on 1.30) refuses whenever
+`!GetInventory().AreChildrenAccessible()`, false for anything that lies in a cargo. So the
+two-move exchange took a die out and could put nothing back: the can was left one short,
+and the caller reported "no room". A holder the server itself is filling answers for
+itself: a flag the server raises for the length of the call, read first in the holder's own
+`CanReceiveAttachment` override (true for the classes it takes, without asking `super`),
+let both moves through, and the client followed -- two exchanges into a can in a backpack,
+one into a can laid out in the world. Whatever the reason a second move fails, put the
+first one back and say so in the log when even that fails: a refusal must leave things as
+they were.
+
 ### A location names its item: the item that moves needs a location of its own (measured 2026-11-26, diag 1.30)
 
 An `InventoryLocation` holds the item as well as the place (`GetItem()`; the `e` of
