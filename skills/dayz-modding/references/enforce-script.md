@@ -25,7 +25,14 @@ classes · `auto` inference · short-circuit `&&`/`||` · `notnull` parameter mo
 context; stop via `KillThread(owner, "FnName")`).
 
 Compile traps: redeclaring the same variable name in **sibling if/else-if blocks** is a
-compile error ("Redeclaration of variable") — declare once before the chain · default
+compile error ("Redeclaration of variable") — declare once before the chain. The other face
+of it: a variable declared in a `for` header lives on after the loop, so
+`for (float s = x; s - x / s > 0.01; s = (s + x / s) / 2);` then `return s;` compiles and
+returns the loop's last value, and an empty statement `;` is a valid loop body (measured
+2026-11-28, diag 1.30 server) · **division by zero gives 0 and raises nothing**: `0/0`,
+`1/0` and `-1/0` in floats each compared `== 0` (no infinity, no NaN), and an `int` `5 / 0`
+was 0 too, with no script error in the log (same measurement) -- a value divided by a zero
+it never checks for reads as a plain 0 · default
 parameter values must be constants — literals, NULL, named constants or enum values
 (vanilla: `= UAMaxDistances.DEFAULT` in cctcursor.c:11, `= RoadSurfaceDetection.LEGACY`
 in game.c:1177) — never a call (no `int x = GetValue()`) · `string` is a
