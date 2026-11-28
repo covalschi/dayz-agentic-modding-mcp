@@ -37,7 +37,16 @@ under a fixed tolerance can run forever, `float` being 32-bit: Newton's square r
 `s - x / s > 0.01` stuck at 250446 for x = 6.27e10 (the float step there is 0.0156, so the
 difference never gets under 0.01 and the next step rounds back to the same value) and hit a
 100 000-step cap there and at 2.35e10 and 6.88e10 (measured 2026-11-28) -- stop on a relative
-tolerance, or when the value stops changing · default
+tolerance, or when the value stops changing · **a braceless `if` that returns, with
+another `return` after it on the same line, fails the return check**: `if (n < 1) return 0;
+return n;` written as one line gives "No return statement in function returning non-void"
+(so does any line ending `... if (s >= 1) return s; return 0;`), although the code itself is
+sound -- `if (false) a = 1; b = 2;` on one line still sets `b` -- and with braces,
+`if (s >= 1) { return s; } return 0;`, it compiles; a loop and then a `return` on one line
+are fine (measured 2026-11-28, diag 1.30) · a float literal takes no `f` suffix: `0.5f` gives
+"Broken expression (missing ';'?)"; `float? x` (a nullable) gives "Expected ',' or ')', not
+a 'number'" at the signature; `for (; cond; step) {}` with no init compiles (same
+measurement) · default
 parameter values must be constants — literals, NULL, named constants or enum values
 (vanilla: `= UAMaxDistances.DEFAULT` in cctcursor.c:11, `= RoadSurfaceDetection.LEGACY`
 in game.c:1177) — never a call (no `int x = GetValue()`) · `string` is a
