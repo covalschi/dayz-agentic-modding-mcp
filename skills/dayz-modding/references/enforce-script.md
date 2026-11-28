@@ -32,7 +32,12 @@ returns the loop's last value, and an empty statement `;` is a valid loop body (
 2026-11-28, diag 1.30 server) · **division by zero gives 0 and raises nothing**: `0/0`,
 `1/0` and `-1/0` in floats each compared `== 0` (no infinity, no NaN), and an `int` `5 / 0`
 was 0 too, with no script error in the log (same measurement) -- a value divided by a zero
-it never checks for reads as a plain 0 · default
+it never checks for reads as a plain 0 · a loop that waits for a float difference to drop
+under a fixed tolerance can run forever, `float` being 32-bit: Newton's square root with
+`s - x / s > 0.01` stuck at 250446 for x = 6.27e10 (the float step there is 0.0156, so the
+difference never gets under 0.01 and the next step rounds back to the same value) and hit a
+100 000-step cap there and at 2.35e10 and 6.88e10 (measured 2026-11-28) -- stop on a relative
+tolerance, or when the value stops changing · default
 parameter values must be constants — literals, NULL, named constants or enum values
 (vanilla: `= UAMaxDistances.DEFAULT` in cctcursor.c:11, `= RoadSurfaceDetection.LEGACY`
 in game.c:1177) — never a call (no `int x = GetValue()`) · `string` is a
