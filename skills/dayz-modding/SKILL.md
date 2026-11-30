@@ -238,7 +238,12 @@ Read the reference file before writing code in that area:
   OnFinishProgressServer, SetActions/AddAction registration.
 - **references/items-and-processing.md** — CfgVehicles items, inventory/cargo/attachments
   hooks, quantity & health, RecipeBase crafting, TurnItemIntoItem, spawning, energy
-  manager, central economy (types.xml).
+  manager, central economy (types.xml); an item's own animation set (`.asi`) for holding
+  and for the sitting gestures.
+- **references/anm-format.md** — the `.anm` clip format (ANIMSET4/5/6) field by field, the
+  skeleton in the game's `.xob`, where the game puts a held item against the hand, and how
+  an item's own clips were made; the `dayz` MCP's `anim_inspect` / `anim_render` and its
+  codec (`assets/anm.py`) read and write them.
 - **references/persistence-networking.md** — netsync variables, RPC (vanilla ScriptRPC vs
   CF), OnStoreSave/OnStoreLoad, CF_ModStorage, per-player JSON, JsonFileLoader,
   settings-sync-on-connect; radio/VoN engine internals read out of the server binary

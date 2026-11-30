@@ -1542,3 +1542,46 @@ whoever looks at the character too (seen 2026-11-25).
 So a box that shows +Z on the ground (`rotationFlags = 16`) and is held in the Matchbox
 pose turns its -Z side to its holder's body: if both are to show the same picture, give
 both sides that picture.
+
+**An item's own animation set reaches the sitting gestures too.** The `.asi` named in
+`AddItemInHandsProfileIK` can be the mod's own: a text file in the mod's PBO, in the game's
+format, which names the game's set as its parent and overrides only the lines it lists:
+
+```
+AnimSetInstanceSource {
+ Template "{F0C651DE8E24A5DE}DZ/anims/workspaces/player/player_main/player_main.ast"
+ ParentTemplates {
+  "{7324B2E80BB624A1}DZ/anims/workspaces/player/player_main/player_main_1h.asi"
+ }
+ Lines {
+  AnimSetInstanceSource_Line "Gesture.SitACro.Loop" {
+   Resource "{1CC3CFA0FC0FD2D8}DZ/anims/anm/player/gestures/campfire/p_1hd_campfire_idle01.anm"
+  }
+  AnimSetInstanceSource_Line "Locomotion.Erc.Idle" {
+   Resource "{9CBBB4234C464A06}DZ/anims/anm/player/gestures/campfire/p_campfire_idle01.anm"
+  }
+ }
+}
+```
+
+registered as `AddItemInHandsProfileIK("MyMod_Item", "MyMod/anims/mymod_item.asi", pBehavior,
+"dz/anims/anm/player/ik/gear/paper.anm")`. Measured 2026-11-30 (DayZDiag 1.30.164423, a
+dedicated diag server, with a graph-replacing animation mod loaded): while the item was in
+the hands, standing still played the overriding clip (the character sat on the ground
+while its stance stayed erect) on the local player and on a remote one alike, and the
+emote "sit A" (`EmoteSitA`, gesture 14) played the `Gesture.SitACro.In/Loop/Out` clips of
+the item's set, not the game's. The game does the same itself: `player_main_1h.asi` gives
+`Gesture.CampfireCro.*` its own `p_1hd_campfire_*` clips. So a held item can have its own
+way of being sat with, with no graph file shipped; the lines of a set are those of
+`player_main.asi` (`Gesture.SitBCro.*`, `Gesture.CampfireCro.*`, `Locomotion.Erc.Idle` and
+its `Idle01`..`Idle05`, `Locomotion.Cro.Idle`, ...).
+
+**Which sitting emotes take an item in the hands** (`4_World/classes/emoteclasses/
+emoteclasses.c`, 1.30): `EmoteSitA` (14) takes one and shows it (`m_HideItemInHands =
+false`, no condition); `EmoteSitB` (15) and `EmoteCampfireSit` (13) refuse while anything is
+held (`EmoteCondition` returns `!m_Player.GetItemInHands()`), and the campfire one hides
+the item besides (`m_HideItemInHands = true`). `CanPlayEmote` asks `EmoteCondition`, so a
+refused emote is dropped without a word. A `modded class EmoteSitB` / `EmoteCampfireSit`
+whose `EmoteCondition` returns true when the held item is the mod's own (else `super`), and
+an `EmoteCampfireSit.GetHideItemInHands()` that returns false for it, let both play with
+that item shown and change nothing for any other item (measured 2026-11-30, same build).

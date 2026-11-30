@@ -1,3 +1,4 @@
+from .anims import anim_inspect, anim_render
 from .assets import asset_build, asset_check, asset_convert, asset_export
 from .bridge import bridge_build, bridge_clear, bridge_status
 from .build import mod_build
@@ -50,6 +51,7 @@ __all__ = [
     "knowledge_show", "knowledge_overrides", "knowledge_callers",
     "knowledge_scope", "server_mods",
     "asset_build", "asset_check", "asset_convert", "asset_export",
+    "anim_inspect", "anim_render",
     "ui_menu", "ui_tree", "ui_find", "ui_click", "ui_cursor", "ui_text",
     "ui_load", "ui_unload", "ui_preview", "ui_gallery",
     "layout_build",

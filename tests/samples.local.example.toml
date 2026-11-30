@@ -85,3 +85,7 @@ DAYZ_MCP_SAMPLE_BLEND = 'E:\your\3d\src\thing.blend'
 DAYZ_MCP_SAMPLE_BLEND_ROOT = 'E:\your\staging'
 DAYZ_MCP_SAMPLE_BLEND_PREFIX = 'YourMod'
 DAYZ_MCP_SAMPLE_BLEND_REL = 'data/models'
+
+# --- the game's own animation clips and skeleton (tests/test_assets_anm.py) ----
+# The game install: its Addons/anims_anm_player.pbo and anims_workspaces.pbo are read in place.
+DAYZ_MCP_GAME = 'E:\your\steam\steamapps\common\DayZ'
