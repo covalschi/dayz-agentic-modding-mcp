@@ -1370,6 +1370,14 @@ came out: blank nothing before the first synchronisation, and set the material w
 shown again. Blanking a selection of a model that is drawn does work
 (`SetObjectTexture(i, "")` hid the cards a hand did not hold).
 
+Not every selection, though (measured 2026-11-30, diag 1.30.164423): with each card made two
+selections -- its back and its face, each its own section, the faces' polygons wearing a texture
+baked into the p3d that differs from the backs' -- `SetObjectTexture(i, "")` on a face left it
+drawn with the p3d's own texture, while a back so emptied did hide. `simpleHiddenSelections[]` in
+the config (the same names) and `SetSimpleHiddenSelectionState(i, false)` (`i` is the index in
+that list; `true` shows it again) hid and showed both, the textures put on through
+`SetObjectTexture` as before.
+
 ## The server does not turn a player; the client's heading model does (measured 2026-11-24)
 
 `player.SetPosition(p)` on the server puts a connected player on the point. `SetOrientation(o)`
@@ -1585,3 +1593,32 @@ refused emote is dropped without a word. A `modded class EmoteSitB` / `EmoteCamp
 whose `EmoteCondition` returns true when the held item is the mod's own (else `super`), and
 an `EmoteCampfireSit.GetHideItemInHands()` that returns false for it, let both play with
 that item shown and change nothing for any other item (measured 2026-11-30, same build).
+
+**A grip of one's own** (measured 2026-11-30, same build). A game grip
+(`dz/anims/anm/player/ik/gear/*.anm`) keys the hand and its fingers, `RightHandOrigin` and
+`RightHand_Dummy`; the item is drawn at `hand(body) * inverse(RightHandOrigin) *
+RightHand_Dummy` (references/anm-format.md). A copy of a game grip with only the dummy's key
+moved -- and, where wanted, the fingers' keys replaced -- registered with
+`AddItemInHandsProfileIK` like a game grip, held the mod's item where the key put it: a box
+hung beside the thigh by one edge, a 16 mm cube and small pieces pinched between the thumb
+and the index finger, a flat item pinched between the thumb and the side of the index finger
+with the other three fingers closed. An item with no registration of its own takes
+`Inventory_Base`'s, the apple's grip (`dayzplayercfgbase.c`): a small item then floats beside
+the closed fist.
+
+**A full-body gesture of an item's set brings its own fingers.** The game's sitting clips key
+the right hand's fingers (an open hand); played as an item set's `Gesture.*` lines they
+override the grip's fingers, and the item hangs from an open hand. Key the fingers of those
+clips to the grip's (measured 2026-11-30, same build).
+
+**A gesture on a character no player controls** (measured 2026-11-30, same build).
+`PlayerBase.CommandHandler` updates the emote manager only for a selected player
+(`if (m_EmoteManager && IsPlayerSelected()) m_EmoteManager.Update(pDt)`), and a gesture asked
+for the usual way -- the server's `SJ_GESTURE_REQUEST` sync juncture, what it sends for a
+player's request (`EmoteManager.OnInputUserDataProcess`) -- only sets a deferred gesture for
+that update: on a character the server made (`CreateObjectEx("SurvivorM_...")`) nothing
+started. The server plays it at once with `EmoteManager.PlayEmote(id)` (which asks
+`CanPlayEmote`, then starts the gesture's command) and ends it with `EndCallbackCommand()`:
+two such characters took `EmoteSitA`, `EmoteSitB` and `EmoteCampfireSit` one after another,
+seen from a client. `HumanCommandMove.ForceStance(DayZPlayerConstants.STANCEIDX_CROUCH)` on
+the server crouched them.
