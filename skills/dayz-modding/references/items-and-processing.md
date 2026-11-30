@@ -138,6 +138,14 @@ EntityAI reward = player.CreateInInventory("MyMod_ResearchPoint");           // 
 // which searches CARGO | ATTACHMENT -- so a wearable may be created WORN), and when that
 // returns null it calls CreateInHands. "Spawn into the inventory" can therefore land in the
 // hands or on the body; read the item's InventoryLocation afterwards instead of assuming.
+// Seen 2026-11-30 (diag 1.30.164289): a script-made survivor with no clothes got a note "in
+// its inventory" in its hands, and the box the mod handed it next with
+// ServerTakeEntityToHands stayed on the ground. To keep the hands free, ask for a pocket
+// only and create there:
+//   InventoryLocation pocket = new InventoryLocation();
+//   if (player.GetInventory().FindFirstFreeLocationForNewEntity("MyMod_Note",
+//           FindInventoryLocationType.CARGO | FindInventoryLocationType.ATTACHMENT, pocket))
+//       note = GameInventory.LocationCreateEntity(pocket, "MyMod_Note", ECE_IN_INVENTORY, RF_DEFAULT);
 
 // Spawn piles with spread (used by vanilla crafting results):
 MiscGameplayFunctions.CreateItemBasePilesDispersed("TannedLeather", posHead, posTarget,

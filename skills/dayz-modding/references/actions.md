@@ -81,6 +81,31 @@ Key `ActionBase` overridables (with 1.30 source lines in ActionBase.c):
 `ActionContinuousBase.OnFinishProgressServer` (:289) — fires only if the hold completed.
 Client-side hooks exist too (`OnStartClient`, `OnFinishProgressClient`) — cosmetic only.
 
+### A continuous action started by ONE click, ended by the mod (measured 2026-11-30)
+
+A looped animation that stays up while a window is open (an item held up to the face to
+be read) without the key being held: `ActionContinuousBase` with
+`override typename GetInputType() { return DefaultActionInput; }`. `ActionInput.Update`
+makes a single-click input active for its click frame only, and
+`ActionManagerClient.InputsUpdate` ends a running action's input only for
+`AIT_CONTINUOUS`/`AIT_CLICKCONTINUOUS` (actionmanagerclient.c, 1.30), so the action runs on
+after the click. Give the callback `CAContinuousTime(-1.0)` (its `Execute` answers
+`UA_PROCESSING` for ever) and end it yourself: on the client
+`ActionManagerClient.Cast(player.GetActionManager()).RequestEndAction()` (it sends
+`INPUT_UDT_STANDARD_ACTION_END_REQUEST`; the server calls `EndRequest` too), and
+`override void OnEndRequest(ActionData d) { ActionContinuousBaseCB.Cast(d.m_Callback).UserEndsAction(); }`
+on both sides -- the component's `Cancel` makes `UA_CANCEL`, `EndActionComponent` sends
+`CMD_ACTIONINT_END` and the out animation plays (the game's deprecated `ActionReadPaper`
+interrupts with `CMD_ACTIONINT_INTERRUPT` instead). `EnableStateChangeCallback()` in the
+callback's `CreateActionComponent` gives `OnStateChange`: `STATE_LOOP_LOOP` is "the item is
+up" (send the server's answer there), `STATE_NONE` the end on whatever path (close the
+window there). Keep what the client waits on in an `ActionData` of your own
+(`override ActionData CreateActionData()`; both sides make it in `SetupAction`) and end from
+`OnUpdateClient` when the window was seen open and is shut, or after a timeout -- nothing
+else ends it. Seen on a stand (diag 1.30.164289, `CMD_ACTIONFB_VIEWNOTE`, a stand mod's
+note): one left click (and the pad's right trigger) raised the note and it stayed up with
+the window open; shutting the window lowered it at once.
+
 ## Behavior switches on ActionBase (verified, ActionBase.c)
 
 - `IsLockTargetOnUse()` (:102) — default `m_LockTargetOnUse = HasTarget()` (:89): a targeted
