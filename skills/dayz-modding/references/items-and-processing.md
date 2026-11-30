@@ -1622,3 +1622,20 @@ started. The server plays it at once with `EmoteManager.PlayEmote(id)` (which as
 two such characters took `EmoteSitA`, `EmoteSitB` and `EmoteCampfireSit` one after another,
 seen from a client. `HumanCommandMove.ForceStance(DayZPlayerConstants.STANCEIDX_CROUCH)` on
 the server crouched them.
+
+**A clip of one's own for one empty-handed player** (measured 2026-12-01, diag 1.30.164423).
+The empty-handed animation set is everybody's, so a clip for one player only (a squat for the
+crouch, say, without changing everyone's crouch) rides on an invisible item put into his empty
+hands: an `Inventory_Base` class with `model = "\DZ\data\empty.p3d"` (the game gives that model
+only to invisible buildings), registered with `AddItemInHandsProfileIK` to an animation set of
+its own whose parent is `player_main_1h.asi` and which overrides `Locomotion.Cro.Idle`. Put into
+the hands by the server (`GetHumanInventory().CreateInHands`), it drew nothing and left no line
+in the server's log or the client's RPT, and the crouch played the set's clip: on the server the
+skeleton's head stood 0.345 m above Spine3, the clip's 0.34 against the game crouch's 0.23 (seen
+on two server-made characters and on a player). The one-handed parent holds an item in the
+campfire gesture and the standing idles (`Gesture.CampfireCro.*` are `p_1hd_campfire_*`, the
+idle variants pistol idles); point those lines back at `player_main.asi`'s empty-handed
+resources -- the sit A and B gestures the 1h set does not override, so they are the empty-handed
+ones already. `EmoteSitB` and `EmoteCampfireSit` refuse anything held (`EmoteCondition` returns
+`!GetItemInHands()`) unless modded, and the campfire hides what is held (`m_HideItemInHands`). The
+item's name shows where the HUD names what the hands hold.
