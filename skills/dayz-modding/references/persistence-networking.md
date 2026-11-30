@@ -1164,9 +1164,24 @@ retail client windowed in the background (19 fps).
   server reads a saved tree back, and without it a filled garment loses its contents on the
   next restart) and calling super for every other parent. Measured working 2026-09-23:
   `MyMod_PersonalStash` accepted a move into a jacket in its `Body` slot while a vanilla
-  `SeaChest` control still refused. Check the whole chain rather than the direct parent:
-  pouches on a vest on the container have the VEST as their parent, and the cheapest
-  correct test is `GetHierarchyRoot()`, not a counted walk.
+  `SeaChest` control still refused. Check the whole chain rather than the direct parent
+  (pouches on a vest on the container have the VEST as their parent) -- and check that
+  EVERY step of it is an `ATTACHMENT`, not merely that `GetHierarchyRoot()` is the
+  container (corrected 2026-11-30): with the root test alone, a garment LYING in the
+  container's cargo grid accepted items too (a player report, then reproduced: a script
+  move of a rag into a jacket in the grid, sent past the screen, was taken), which vanilla
+  never allows anywhere but on a body. Walk `GetHierarchyParent()` up, read each step's
+  `GetCurrentInventoryLocation`, and answer vanilla's way at the first `CARGO`. The other
+  half of the rule is the garment's own side and needs nothing: `Clothing.
+  CanPutInCargoClothingConditions` lets a garment into a non-person's cargo only while
+  `GetNumberOfItems() == 0`, and `ItemBase.GetNumberOfItems()` (itembase.c:3554) counts the
+  garment's own cargo plus, recursively, its attachments' cargo -- not the attachments
+  themselves. So a vest with empty pouches goes into a grid, a vest with a rag in a pouch
+  does not, and a non-clothing container (`Container_Base`: a first-aid kit, a case) goes in
+  filled. A container REBUILT from a saved record in place (children created with
+  `CreateEntityInCargoEx` into a garment that already lies in the grid) asks the same gate
+  as it creates them: keep the old answer while the rebuild runs, or anything a looser rule
+  once let in stays out of the rebuilt copy.
 - **A SLOT ID CAN BE NEGATIVE, so `slot >= 0` is not a test for "this is a slot".**
   `InventorySlots.GetSlotIdFromString` returns a hash: `Body` is 5119774 and `VestPouch`
   is -230399667 (measured 2026-09-23). Code that restores a saved tree and decides between
@@ -1398,7 +1413,10 @@ Stand: a storage-mod probe (stock, blob save/load, inspect and nest operations).
   `UAPrevAction` while `PlacementCanBeRotated()` (default true).
 - **Hologram refusals** (`Hologram.EvaluateCollision`): `floating` is true when the aim ray's
   contact point is under `minProjectionDistance` (1 m for objects under 1 m radius) or over
-  twice that from the player -- aim at the ground about 1.5 m ahead; the rest are bbox,
+  twice that from the player -- aim at the ground about 1.5 m ahead. For a bigger projection
+  the window is its radius, half the diagonal of its collision box, to twice that
+  (`GetProjectionEntityPosition`, hologram.c:1136): a 1.0 x 1.9 x 0.52 m cabinet floats unless
+  the ground under the aim is 1.1 to 2.2 m from the feet (2026-11-30). The rest are bbox,
   proxy, player, roof, base viable, garden plot, zero pos, angle, `CanBePlaced`, height, water,
   terrain, `PlayerBase.CanPlaceItem`. Retail has no `DIAG_DEVELOPER` details: a
   `modded class Hologram` re-running the checks after `super.EvaluateCollision()` and writing
